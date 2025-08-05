@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml"
+      xmlns:p="http://primefaces.org/ui"
+      xmlns:h="http://xmlns.jcp.org/jsf/html"
+      xmlns:f="http://xmlns.jcp.org/jsf/core">
+<h:head>
+    <title>Student Form</title>
+</h:head>
+<h:body>
+    <h:form id="studentForm">
+        <p:messages autoUpdate="true" />
+        <h3>Student Registration</h3>
+
+        <p:panelGrid columns="2">
+            <h:outputLabel value="Name:" />
+            <p:inputText value="#{studentBean.student.name}" />
+
+            <h:outputLabel value="Address:" />
+            <p:inputText value="#{studentBean.student.address}" />
+
+            <h:outputLabel value="Class:" />
+            <p:selectOneMenu value="#{studentBean.student.studentClass}" 
+                             valueChangeListener="#{studentBean.onClassChange}" 
+                             onchange="submit()">
+                <f:selectItem itemLabel="Select Class" itemValue="" />
+                <f:selectItems value="#{studentBean.classList}" />
+            </p:selectOneMenu>
+
+            <h:outputLabel value="Subject:" />
+            <p:selectOneMenu value="#{studentBean.student.subject}">
+                <f:selectItem itemLabel="Select Subject" itemValue="" />
+                <f:selectItems value="#{studentBean.subjectsForClass}" />
+            </p:selectOneMenu>
+        </p:panelGrid>
+
+        <p:commandButton value="Save" action="#{studentBean.save}" update="@form" />
+    </h:form>
+
+    <h:form id="tableForm">
+        <h3>Students List</h3>
+        <p:dataTable value="#{studentBean.students}" var="stu" editable="true">
+            <p:column headerText="Name">#{stu.name}</p:column>
+            <p:column headerText="Address">#{stu.address}</p:column>
+            <p:column headerText="Class">#{stu.studentClass}</p:column>
+            <p:column headerText="Subject">#{stu.subject}</p:column>
+            <p:column headerText="Actions">
+                <p:commandButton icon="pi pi-pencil" update=":editDialog" oncomplete="PF('editDialog').show()" 
+                                 actionListener="#{studentBean.setSelectedStudent(stu)}" />
+                <p:commandButton icon="pi pi-trash" action="#{studentBean.delete(stu)}" update="@form" />
+            </p:column>
+        </p:dataTable>
+    </h:form>
+
+    <!-- Edit Dialog -->
+    <p:dialog header="Edit Student" widgetVar="editDialog" modal="true" id="editDialog">
+        <h:form id="editForm">
+            <p:panelGrid columns="2">
+                <h:outputLabel value="Name:" />
+                <p:inputText value="#{studentBean.selectedStudent.name}" />
+
+                <h:outputLabel value="Address:" />
+                <p:inputText value="#{studentBean.selectedStudent.address}" />
+
+                <h:outputLabel value="Class:" />
+                <p:selectOneMenu value="#{studentBean.selectedStudent.studentClass}" 
+                                 valueChangeListener="#{studentBean.onClassChangeEdit}" 
+                                 onchange="submit()">
+                    <f:selectItem itemLabel="Select Class" itemValue="" />
+                    <f:selectItems value="#{studentBean.classList}" />
+                </p:selectOneMenu>
+
+                <h:outputLabel value="Subject:" />
+                <p:selectOneMenu value="#{studentBean.selectedStudent.subject}">
+                    <f:selectItem itemLabel="Select Subject" itemValue="" />
+                    <f:selectItems value="#{studentBean.subjectsForClass}" />
+                </p:selectOneMenu>
+            </p:panelGrid>
+
+            <p:commandButton value="Update" action="#{studentBean.update}" update=":tableForm" oncomplete="PF('editDialog').hide()" />
+        </h:form>
+    </p:dialog>
+</h:body>
+</html>
